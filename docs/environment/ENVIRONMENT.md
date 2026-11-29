@@ -1,7 +1,17 @@
 # ENVIRONMENT — the host state a rebuild does not reproduce
 
 Owner stage: 05 · condition C1 of gate 04 · re-read at every gate that measures anything
-Date: 2026-11-24
+Status: **BASELINED at stage 5E, 2026-11-29.** Changes need a dated amendment.
+Baseline date: 2026-11-29 · first written 2026-11-24
+
+**This baseline follows a rebuild that ran against it and found twelve defects in it.**
+Section 3 was rewritten whole on 2026-11-29 in dependency order, because five of the
+twelve were one defect — a step needing software the procedure installed later or never.
+Two packages were missing outright. **The corrected section 3 has not itself been run**, so
+the claim in its own premise — that the stack rebuilds from this file and from nothing else
+— remains untested in this form and belongs to the external-validation rung (D-11, F114).
+All four host-state rows were read and compared, each recorded with the step it was read at,
+in `docs/project/VERIFICATION-LOG.md`.
 
 ## What this file is, and is not
 

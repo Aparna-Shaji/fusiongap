@@ -1,5 +1,9 @@
 # FEASIBILITY REPORT - stage 04 spikes
 
+Status: **BASELINED at stage 5E, 2026-11-29.** This report records stage 04 as it happened
+and is not revised afterwards; anything learned later is recorded where it was learned, not
+backfilled here. Changes need a dated amendment.
+
 Every spike, its criterion, its result and where the evidence lives. Written
 for a reader who trusts nothing in this document and wants to check each row.
 
@@ -117,6 +121,14 @@ counter data appears anywhere in this project; the 4E readiness band is green.
 
 Conditions, none gate-blocking, all owed before the stage-05 freeze:
   C1 ENVIRONMENT.md - 5D rebuilds the stack from it and from nothing else
+     RESOLVED AT GATE 04 by producing the document (commit 7a87923). The TEST this
+     condition names ran on 2026-11-29 and its answer is NO: the CUDA repository
+     configuration, the clone, the corrected toolkit-path check, gitleaks and python3-dev
+     all came from the session rather than from the file. All five are now written into
+     section 3, which has not been run in its corrected form. What the rebuild did
+     establish is that the pins reproduce on independent state and that the environment
+     builds and passes both smokes the gate names. Recorded rather than left implied
+     (F114, F146); the from-the-file run belongs to the external-validation rung (D-11)
   C2 SUPPORT-MATRIX.md
   C3 ADR-0002, 0003, 0004, 0005 drafted
   C4 risk register and verification log current to 2026-11-22

@@ -1,7 +1,22 @@
-# FusionGap · Technology stack (provisional)
+# FusionGap · Technology stack v1.0
 
-Status: draft (stage 03) · updated at 04 · frozen at 05
-Date: 2026-11-19
+Status: **v1.0 — BASELINED at stage 5E, 2026-11-29.** Drafted at 03, updated at 04, frozen
+here. Changes from this point need a dated amendment, not an edit.
+Baseline date: 2026-11-29 · first drafted 2026-11-19
+
+**What this baseline rests on.** Every cell in section 3 is closed by evidence or fixed by a
+recorded decision. The six decision records of section 6 all reached `accepted` on
+2026-11-28 against `ADR-TEMPLATE.md`'s ten sections and four acceptance rules, every record
+passing both. The environment pins were re-measured on an independently built Ubuntu 26.04
+distribution on 2026-11-29 and reproduced exactly — 68 apt packages at an identical
+checksum, and `tl.dot`'s three error figures to four significant digits (V36, V43).
+
+**What it does not rest on, stated here rather than left to be discovered.** Section 6's
+records carry fifteen deferred findings from the 5B review, and ADR-0001 owes a fourth
+column across twenty-two pin rows — both are conditions on opening stage 07, not on this
+freeze. And the pin table describes the **apt** CUDA toolkit, while every runtime number
+this project produces will come from the **pip** stack under `.venv`, which the table does
+not name: a reproduction from ADR-0001 reproduces the compiler, not the runtime (V44, F121).
 
 Every cell in section 3 is closed by evidence, fixed by a recorded decision, or open with
 an owning spike and a written pass criterion. A cell with no evidence plan is what gate 03
