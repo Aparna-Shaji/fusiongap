@@ -162,8 +162,33 @@ to Windows or to apt, not to the distribution image.
    nothing on `C:`**: a WSL2 virtual disk grows on write and does not shrink when files
    inside it are deleted, unless it is sparse or explicitly compacted. Whether this one is
    sparse is `[UNKNOWN]`; step 11 tests it (F77).
-2. **Before installing anything else, read every row of section 1 and compare.** Record each
-   result, pass or fail. A mismatch is recorded, never silently accepted (AM-08).
+2. **Read every host-state row of section 1 and compare - each at the earliest point it CAN
+   be read, which is not all at this step** (F106, 2026-11-28). Three of the four rows name a
+   command that needs software this procedure has not installed yet, so "before installing
+   anything else" was unsatisfiable for them. A builder reaching this step would either report
+   three mismatches that are artefacts of ordering, or defer them silently - and silent
+   deferral is exactly what section 4 forbids.
+
+   **Readable NOW, before anything is installed:**
+   - **Row 4 in full** - `cat /mnt/c/Users/*/.wslconfig` for the setting, `free -h` for the
+     effect. Verify the effect, never the file.
+   - **Row 1's accompanying host state** - power source AC, Windows power plan Balanced,
+     NitroSense Mode tab AC / plan Balance / Fan Auto / CoolBoost off. All Windows-side and
+     independent of this distribution, so a fresh distro cannot change them.
+   - **Row 2's setting** - the Windows NVIDIA Control Panel value is host-side. Its *effect*
+     check needs a kernel and is confirmed after step 8.
+
+   **Readable only later. Recorded here so the deferral is explicit rather than silent:**
+   - **Row 3**, the five Nsight packages - `dpkg -l | grep -i nsight` returns nothing on a fresh
+     distribution, which is expected and is not a mismatch. Read **after step 7**, and read
+     every line returned: `ubuntu-insights` matches this pattern on its letters alone and is
+     not an Nsight package (F27).
+   - **Row 1's 30.00 W ceiling** - needs torch and a sustained load, so it is read **at step 9**
+     and never at idle. At idle it returned 50 W and then 30 W inside one twenty-second window.
+   - **Row 2's effect** - needs Nsight and a kernel, so it is confirmed **after step 8**.
+
+   Record every result, pass or fail, **with the step at which it was read**. A mismatch is
+   recorded and ruled, never silently accepted (AM-08).
 3. Install the distribution prerequisites named in ADR-0001 — `python3`, `python3-venv`, the build
    toolchain, the CUDA toolkit and `g++-15` **by explicit name, never the bare `gcc`/`g++` alias**
    (RV-28: nvcc 13.2 hard-errors above GCC major 15, and the distribution default is 15.2.0, so
@@ -225,7 +250,11 @@ to Windows or to apt, not to the distribution image.
    writes a plausible summary (F81). D-39's rule is that such a run is **invalid, not
    adjusted**. `scripts/env/capture.py` enforces it by construction from 5C; this spike has
    not yet been given the same three lines.
-10. Record the whole comparison in `docs/project/VERIFICATION-LOG.md`.
+10. Record the whole comparison in `docs/project/VERIFICATION-LOG.md`: **all four host-state
+    rows, each with the step at which it was read**, so a later reader can tell a deferred
+    reading from a missing one. Gate 05's criterion is section 4 - every row read and compared,
+    each comparison recorded, a mismatch ruled rather than accepted. A rebuild that reproduces
+    the Python environment and skips section 1 has not tested the thing this file exists for.
 11. **Test F77 before unregistering anything.** Read `df --block-size=1 /mnt/c`, then
     `rm -rf ~/.cache/pip`, then read it again. If `C:` free space does not move, a WSL2
     virtual disk does not return deleted space to the host without compaction, and step 1's
