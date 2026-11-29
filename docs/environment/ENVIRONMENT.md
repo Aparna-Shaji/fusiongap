@@ -264,7 +264,7 @@ memory, which is its single home — this file does not carry a reading (F115).
 5. **Clone the repository** (F112). Nothing from step 8 onward can run without it — steps 8, 9,
    11, 12 and 13 all reference repository-relative paths. Clone into the Linux home, **never under
    `/mnt/c`**, where git is slow and permissions are mangled:
-   `mkdir -p ~/projects && cd ~/projects && git clone <repo url>`.
+   `mkdir -p ~/projects && cd ~/projects && git clone https://github.com/Aparna-Shaji/fusiongap.git`.
 
    **The clone has no git identity**, because a second WSL distribution has its own home and its
    own `~/.gitconfig` — D-47's global setting does not cross the boundary, and git refuses to
@@ -325,6 +325,28 @@ memory, which is its single home — this file does not carry a reading (F115).
      one failure fails the whole install — intended behaviour, not an obstacle. A crash leaves
      **no partial state**: after the 2026-11-29 failure `pip list` held only the venv's own pip.
    - **The cache costs 2.86 GiB permanently**, not transiently — see the disk note above (F142).
+   - **Then diff the installed set against the lock.** The plan file's 5D entry requires it by
+     name — *diff pip freeze against lock* — and `--require-hashes` does **not** cover it. Hashes
+     guarantee that every artefact installed is the one the lock names; they say nothing about
+     whether every lock entry **was** installed. A requirement excluded by an environment marker
+     is skipped in silence, and the virtual environment's own bootstrap packages are present
+     without appearing in the lock. **A count of 82 is not a diff** (F152). Names are normalised
+     for case, underscores and dots, because those are equivalent in a package name.
+
+   ```
+   T="${TMPDIR:-$HOME/.tmp}"; mkdir -p "$T"
+   .venv/bin/pip freeze | sed 's/[=@ ].*//' | tr 'A-Z_.' 'a-z--' | sort -u > "$T/installed.txt"
+   grep -oE '^[A-Za-z0-9._-]+==' env/requirements.lock | sed 's/==$//' \
+        | tr 'A-Z_.' 'a-z--' | sort -u > "$T/locked.txt"
+   echo "locked $(wc -l < "$T/locked.txt") · installed $(wc -l < "$T/installed.txt")"
+   echo "--- in the lock but NOT installed · MUST BE EMPTY ---"
+   comm -23 "$T/locked.txt" "$T/installed.txt"
+   echo "--- installed but NOT in the lock · expect only pip, setuptools, wheel ---"
+   comm -13 "$T/locked.txt" "$T/installed.txt"
+   ```
+
+     A non-empty first list is a **failed install**, whatever the exit code said. Record both
+     lists in step 13.
 
 9. **Install both pre-commit hook types and prove each one fires** (RV-29, F120). `pre-commit`
    arrives with the lock, so this cannot be done any earlier — which is what the previous
@@ -349,6 +371,8 @@ memory, which is its single home — this file does not carry a reading (F115).
     `/opt/nvidia/nsight-compute/<version>/ncu`.
 
 11. **Run the committed spikes as smoke tests, in this order, and keep every output:**
+    `spikes/4B/` **first, because gate 05's criterion names it explicitly** — both halves, the
+    Triton smoke and `compile_smoke.py`, which is also the `torch.compile` path V20 concerns →
     `spikes/4I/` (fp64 `gradcheck`, carrying a planted-wrong control that **must be rejected** —
     a run where everything passes is a failed test) → `spikes/4J/` (`tl.dot` against two derived
     bars) → `spikes/4E/` (the CUDA extension, about 100 s for one translation unit).
@@ -412,13 +436,38 @@ run:** `compute-sanitizer` reported 0 errors on a kernel writing 200 floats out 
 
 ## 4 · What gate 05 checks
 
-Gate 05's rebuild criterion gains one step over its original wording (AM-08):
+**The criterion, quoted from the plan file's stage-05 gate block:**
 
-> Read **every** host-state row in section 1 on the fresh distribution and compare it against its
-> pinned value. Record each comparison. A mismatch is recorded and ruled, never silently accepted.
+> `[M1] DOES A FRESH WSL DISTRO RECREATE THE STACK FROM ENVIRONMENT.md ALONE AND PASS THE 4B AND
+> 4E SMOKES?`
 
-A rebuild that reproduces the Python environment and skips section 1 has not tested the thing
-this file exists for.
+That is **three** requirements. AM-08 adds a fourth. All four are checked and none is optional.
+
+| # | Requirement | Where this file serves it |
+|---|---|---|
+| 1 | **Recreate the stack from this file ALONE** | Section 3's numbered steps, and the protocol below |
+| 2 | **Pass the 4B smoke** | Section 3 step 11, **first** in the order, both halves |
+| 3 | **Pass the 4E smoke** | Section 3 step 11, last in the order |
+| 4 | **Compare every host-state row of section 1** (AM-08) | Section 3 steps 2, 10, 11 and 12 read them at the point each becomes readable; step 13 records all four with the step each was read at |
+
+**The protocol, quoted from the plan file's 5D entry:** *follow `ENVIRONMENT.md` only; any unwritten
+step is a defect.* An operator who supplies a step from memory, from the working machine, or from a
+mentor has not run this test. The step is **RECORDED as a defect and the run continues** — it is
+never patched into this file mid-run, because editing the document under test destroys the test.
+
+**AM-08's added wording:** read **every** host-state row in section 1 on the fresh distribution and
+compare it against its pinned value. Record each comparison. A mismatch is recorded and ruled, never
+silently accepted.
+
+A rebuild that reproduces the Python environment and skips section 1 has not tested the thing this
+file exists for — and a rebuild that compares section 1 and skips the two smokes has tested one
+requirement of four. **Until 2026-11-29 this section stated requirement 4 and none of the other
+three. That is why step 11 omitted the 4B smoke entirely: F143 and F148 are symptoms of F151, not
+independent defects.**
+
+**The gate's four NO-GO rows and their remedies live in the plan file's stage-05 gate block and are
+deliberately not reproduced here** — one fact, one home. The row that fired on run 1 was
+*"Undocumented manual step found → Add it to ENVIRONMENT; repeat 5D."*
 
 ---
 
