@@ -1,0 +1,8 @@
+Wed Dec  2 05:27:06 UTC 2026
+cuda-nsight-13-2	13.2.86-1
+cuda-nsight-compute-13-2	13.2.2-1
+cuda-nsight-systems-13-2	13.2.2-1
+nsight-compute	
+nsight-compute-2026.1.1	2026.1.1.2-1
+nsight-systems	
+nsight-systems-2025.6.3	2025.6.3.541-256337736014v0

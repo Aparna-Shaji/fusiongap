@@ -1,0 +1,14 @@
+[1/2] /usr/local/cuda-13.2/bin/nvcc -MD -MF copy_kernel.cuda.o.d -DTORCH_EXTENSION_NAME=fusiongap_4e -DTORCH_API_INCLUDE_EXTENSION_H -isystem /home/aparna/projects/fusiongap/.venv/lib/python3.14/site-packages/torch/include -isystem /home/aparna/projects/fusiongap/.venv/lib/python3.14/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/cuda-13.2/include -isystem /usr/include/python3.14 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ --expt-relaxed-constexpr -gencode=arch=compute_75,code=sm_75 --compiler-options '-fPIC' -O2 -std=c++20 -c /home/aparna/projects/fusiongap/spikes/4E/copy_kernel.cu -o copy_kernel.cuda.o 
+[2/2] g++-15 copy_kernel.cuda.o -shared -L/home/aparna/projects/fusiongap/.venv/lib/python3.14/site-packages/torch/lib -lc10 -lc10_cuda -ltorch_cpu -ltorch_cuda -ltorch -ltorch_python -L/usr/local/cuda-13.2/lib64 -lcudart -o fusiongap_4e.so
+[build] 157.2 s
+PASS  I1  copy n=1 (arange)
+PASS  I1  copy n=256 (arange)
+PASS  I1  copy n=768 (arange)
+PASS  I1  copy n=98437 (arange)
+PASS  I1  copy n=98437 (random)
+PASS  I1  copy n=0 (no launch)
+PASS  I3  rejects a CPU tensor
+PASS  I3  rejects float64
+PASS  I3  rejects a non-contiguous view
+
+9 passed, 0 failed

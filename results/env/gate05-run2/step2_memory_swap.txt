@@ -1,0 +1,15 @@
+Wed Dec  2 05:28:37 UTC 2026
+--- .wslconfig ---
+# FusionGap - host state pinned under AM-08 (CR-11), 2026-11-22.
+# Reason: with WSL on its defaults (50% of 8 GB host = 3.5 GiB), a single nvcc
+# compiling torch/extension.h for a CUDA extension was OOM-killed at 2.57 GiB
+# peak. The CUDA arm of this project is unbuildable without this file.
+# Reversal trigger: if Windows becomes unresponsive during builds, lower
+# memory to 4GB - that still clears the measured 2.6 GiB requirement.
+[wsl2]
+memory=5GB
+swap=8GB
+--- free -h ---
+               total        used        free      shared  buff/cache   available
+Mem:           4.8Gi       691Mi       3.8Gi       5.2Mi       452Mi       4.1Gi
+Swap:          8.0Gi        16Mi       8.0Gi

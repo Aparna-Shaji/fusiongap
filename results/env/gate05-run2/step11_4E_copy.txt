@@ -1,0 +1,13 @@
+ninja: no work to do.
+[build] 2.0 s
+PASS  I1  copy n=1 (arange)
+PASS  I1  copy n=256 (arange)
+PASS  I1  copy n=768 (arange)
+PASS  I1  copy n=98437 (arange)
+PASS  I1  copy n=98437 (random)
+PASS  I1  copy n=0 (no launch)
+PASS  I3  rejects a CPU tensor
+PASS  I3  rejects float64
+PASS  I3  rejects a non-contiguous view
+
+9 passed, 0 failed

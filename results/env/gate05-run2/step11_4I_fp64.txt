@@ -1,0 +1,13 @@
+=== A templated kernel across half, float, double ===
+PASS  A  copy float16
+PASS  A  copy float32
+PASS  A  copy float64
+
+=== B Triton on fp64 tensors ===
+PASS  B  triton elementwise fp64
+
+=== C gradcheck in fp64, with its negative control ===
+PASS  C  gradcheck fp64, correct backward (coeff 2)
+PASS  C  gradcheck fp64, planted wrong backward (coeff 3) must FAIL
+
+6 passed, 0 failed
