@@ -102,3 +102,52 @@ smokes. The from-the-file run belongs to the later external-validation rung (D-1
 | V47 | `nvcc` is not on `PATH`, and Windows interop supplies CUDA 11.8's | VERIFIED | `command -v nvcc` → not found; `command -v nvcc.exe` → `/mnt/c/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v11.8/bin/nvcc.exe`. Nothing in section 2 adds `$CUDA_HOME/bin` to `PATH`, so **ADR-0001's stated pin check, bare `nvcc --version`, cannot run on a rebuilt environment.** A bare `nvcc` does not resolve to a `.exe`, so this fails loudly rather than silently using 11.8 — the safe direction, by luck rather than design (F136) · 2026-11-29 | ADR-0001 second pass |
 | V48 | `spikes/4B` records the fp-fusion setting it runs under | VERIFIED (**no**) | Both 4B scripts emitted `UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED … will change to DISABLED in Triton 3.10`. Section 2 requires every Triton-running spike to set the knob in its own environment **and make it visible in that spike's evidence file**; `spikes/4I` does so at line 32 and `spikes/4J` at line 42, and **4B does neither**. The arithmetic is correct today — unset equals ENABLED in 3.9.0 — so this is not a wrong result but an **unrecorded** one, and R22 exists because the default flips. `compile_smoke.py` is also the `torch.compile` path V20's open question concerns (F144) · 2026-11-29 | 08 harness; R22 |
 | V49 | A build failure can be reported as a device verdict | VERIFIED (**the defect exists**) | With `Python.h` absent, `spikes/4J` printed `RESULT: tl.dot is unusable on this device -> ADR-0009 cuBLAS branch` — a routing decision for K3's GEMM strategy. Line 117 branches on `if not compiled_any`, which is "nothing compiled", while the message claims the device cannot do it. **The same script, after one apt package, reported all dtypes within tolerance.** One flag, two possible causes, and it defaults to the one that changes the project's architecture. Unattended at stage 20 this would have routed K3 on a missing header (F141) · 2026-11-29 | 08 harness; ADR-0009 |
+
+## Host-state comparison on the 5D fresh-distribution rebuild — Gate 05 Run 2, 2026-11-30
+
+Required by `ENVIRONMENT.md` section 3 step 13 and read by Gate 05. This is the second fresh-distribution
+rebuild attempt, performed on `Ubuntu-26.04`. The comparison below records the actual read point for
+each host-state row; no row is inferred from the working distribution.
+
+| Host-state row | Read at | Result | Evidence |
+|---|---|---|---|
+| **1 · accompanying Windows power state** — mains AC · Windows plan Balanced · NitroSense AC / Balance / Fan Auto / CoolBoost off | step 2 | **PASS** | Windows/NitroSense state re-verified during the rebuild run. Host-side state |
+| **1 · enforced GPU power ceiling, 30.00 W** | step 12 | **PASS** | `enforced.power.limit` over the sustained load window had the single distinct value `['30.00']`. `Current Power Limit` agreed; the two query forms disagreed on 0 of 140 samples. Requested / Default / Max remained 50.00 W. Evidence: `results/env/4L_rebuild.csv`, `results/env/4L_rebuild.txt` |
+| **2 · GPU performance-counter permission, RESTRICTED** | step 2 | **PASS** | NVIDIA Control Panel setting re-verified as restricted to administrator users. Host-side setting |
+| **2 · its effect** | step 11 | **PASS by refusal** | Nsight Compute returned `ERR_NVGPUCTRPERM`, refusing access to GPU performance counters on target device 0. This refusal is the expected result under the pinned restricted setting. Evidence: `results/env/step11_ncu_permission.txt` |
+| **3 · five Nsight packages at exact pinned versions** | step 4 | **PASS** | The five pinned Nsight package rows were read from the package database. Evidence preserved in the Run 2 evidence archive |
+| **4 · WSL memory and swap, `memory=5GB` / `swap=8GB`** | step 2 | **PASS** | `.wslconfig` specified `memory=5GB` and `swap=8GB`; `free -h` showed approximately 4.8 GiB memory and 8.0 GiB swap. The effective state, not merely the file contents, was checked |
+
+**All four host-state rows PASS. No host-state mismatch was found.**
+
+### Run 2 evidence preservation
+
+The authoritative external evidence archive is:
+
+`C:\Users\Public\fusiongap-gate05-run2-evidence-v2.tar.gz`
+
+It contains the Run 2 `results/` directory plus `installed.txt` and `locked.txt`. The archive was
+verified both inside `Ubuntu-26.04` and from outside the distribution. The earlier archive
+`fusiongap-gate05-run2-evidence-SUPERSEDED.tar.gz` is retained only as a superseded artifact and
+must not be cited.
+
+For 4E, `results/env/step11_4E_cuda_extension.txt` is authoritative for the fresh-build result:
+9/9 checks passed and the complete fresh build took 157.2 s wall time across two build steps.
+`results/env/step11_4E_copy.txt` is a later repeat with `ninja: no work to do` and a 2.0 s reported
+build time; it is not a fresh compile-time measurement.
+
+The authoritative Nsight Compute permission evidence is `results/env/step11_ncu_permission.txt`.
+`results/env/step11_ncu_counter_permission.txt` is a substantive repeat differing only in target PID.
+
+### Important qualification
+
+This Run 2 result establishes that the rebuilt environment reproduces the required
+stack and passes the Gate 05 smoke and host-state checks. It does **not** establish that the rebuild
+procedure can be executed from `ENVIRONMENT.md` alone. The procedural defects found while following
+`ENVIRONMENT.md` as a from-the-file test, and the CR-17 decision, remain part of the Gate 05 criterion
+and must be ruled separately.
+
+F138 also remains open: the authoritative 4E `nvcc` invocation contains **no `-ccbin` option**.
+Although the separate link command explicitly invokes `g++-15`, the evidence therefore does not prove
+that `nvcc` was explicitly pinned to `g++-15`; it establishes only that the build succeeded with the
+compiler selected by `nvcc` on this distribution.
