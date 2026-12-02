@@ -103,51 +103,153 @@ smokes. The from-the-file run belongs to the later external-validation rung (D-1
 | V48 | `spikes/4B` records the fp-fusion setting it runs under | VERIFIED (**no**) | Both 4B scripts emitted `UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED … will change to DISABLED in Triton 3.10`. Section 2 requires every Triton-running spike to set the knob in its own environment **and make it visible in that spike's evidence file**; `spikes/4I` does so at line 32 and `spikes/4J` at line 42, and **4B does neither**. The arithmetic is correct today — unset equals ENABLED in 3.9.0 — so this is not a wrong result but an **unrecorded** one, and R22 exists because the default flips. `compile_smoke.py` is also the `torch.compile` path V20's open question concerns (F144) · 2026-11-29 | 08 harness; R22 |
 | V49 | A build failure can be reported as a device verdict | VERIFIED (**the defect exists**) | With `Python.h` absent, `spikes/4J` printed `RESULT: tl.dot is unusable on this device -> ADR-0009 cuBLAS branch` — a routing decision for K3's GEMM strategy. Line 117 branches on `if not compiled_any`, which is "nothing compiled", while the message claims the device cannot do it. **The same script, after one apt package, reported all dtypes within tolerance.** One flag, two possible causes, and it defaults to the one that changes the project's architecture. Unattended at stage 20 this would have routed K3 on a missing header (F141) · 2026-11-29 | 08 harness; ADR-0009 |
 
-## Host-state comparison on the 5D fresh-distribution rebuild — Gate 05 Run 2, 2026-11-30
+## Host-state comparison on the 5D fresh-distribution rebuild — gate 05 run 2, 2026-11-30 → 2026-12-02
 
-Required by `ENVIRONMENT.md` section 3 step 13 and read by Gate 05. This is the second fresh-distribution
-rebuild attempt, performed on `Ubuntu-26.04`. The comparison below records the actual read point for
-each host-state row; no row is inferred from the working distribution.
+Required by `ENVIRONMENT.md` section 3 step 13 and read by gate 05. **Every row carries the step at
+which it was read**, so a later reader can tell a deferred reading from a missing one (F106). The four
+rows of section 1 have **six** read points between them, because rows 1 and 2 each have a setting and
+an effect; the document's four-row wording cannot express the data its own procedure produces (F162).
+
+**Which distribution this was.** `Ubuntu-26.04`, user `aparna`, created 2026-11-30 at about 23:10 IST,
+still registered at the time of writing by a deliberate deferral of step 14 (D-56). **This is not the
+distribution of the 2026-11-29 record above**, which carried the same name with user `aparnashaji`,
+was created 2026-11-28, and was unregistered on 2026-11-29 for a measured recovery of
+22,612,504,576 bytes (21.06 GiB). The name `Ubuntu-26.04` identifies two different machines in this
+log and the user name is the discriminator (F185).
 
 | Host-state row | Read at | Result | Evidence |
 |---|---|---|---|
-| **1 · accompanying Windows power state** — mains AC · Windows plan Balanced · NitroSense AC / Balance / Fan Auto / CoolBoost off | step 2 | **PASS** | Windows/NitroSense state re-verified during the rebuild run. Host-side state |
-| **1 · enforced GPU power ceiling, 30.00 W** | step 12 | **PASS** | `enforced.power.limit` over the sustained load window had the single distinct value `['30.00']`. `Current Power Limit` agreed; the two query forms disagreed on 0 of 140 samples. Requested / Default / Max remained 50.00 W. Evidence: `results/env/4L_rebuild.csv`, `results/env/4L_rebuild.txt` |
-| **2 · GPU performance-counter permission, RESTRICTED** | step 2 | **PASS** | NVIDIA Control Panel setting re-verified as restricted to administrator users. Host-side setting |
-| **2 · its effect** | step 11 | **PASS by refusal** | Nsight Compute returned `ERR_NVGPUCTRPERM`, refusing access to GPU performance counters on target device 0. This refusal is the expected result under the pinned restricted setting. Evidence: `results/env/step11_ncu_permission.txt` |
-| **3 · five Nsight packages at exact pinned versions** | step 4 | **PASS** | The five pinned Nsight package rows were read from the package database. Evidence preserved in the Run 2 evidence archive |
-| **4 · WSL memory and swap, `memory=5GB` / `swap=8GB`** | step 2 | **PASS** | `.wslconfig` specified `memory=5GB` and `swap=8GB`; `free -h` showed approximately 4.8 GiB memory and 8.0 GiB swap. The effective state, not merely the file contents, was checked |
+| **1 · accompanying Windows power state** — mains AC · Windows plan Balanced `381b4222-f694-41f0-9685-ff5bb260df2e` · NitroSense Mode AC / plan Balance / Fan Auto / CoolBoost off | **step 2** (2026-11-30) | **PASS** | The Windows plan read by `powercfg /getactivescheme`, whose output carries the GUID and is reproducible — **stronger evidence than a screenshot**, which Rule 4 as scoped on 2026-11-30 reserves for values that exist only on a screen. Mains AC and the four NitroSense values by screenshot. All four match D-41's pins. Windows-side, so a fresh distribution cannot change them and step 14 cannot destroy them |
+| **1 · enforced GPU power ceiling, 30.00 W** | **step 12** (2026-12-02 00:11 IST) | **PASS — valid, not adjusted** | `enforced.power.limit` over the **load window** gave the distinct set `['30.00']`, one member, so D-39's invalidity condition does not fire and the run is **valid rather than adjusted**. `Current Power Limit` agreed with `--query-gpu=enforced.power.limit` on **140 of 140** samples — 0 disagreements — reproducing V19's falsification on a second independent distribution. Requested / Default / Max all 50.00 W; the 50 W mechanism stays `[UNKNOWN]`. GPU start 43 °C, maximum 63 °C. **Compared by hand**, because the script computes D-39's condition, prints it, and does not fail on it (F81). Evidence: `fusiongap-gate05-run2-evidence-v2.tar.gz` → `results/env/4L_rebuild.csv` and `4L_rebuild.txt`, both written 2026-12-02 00:11 IST — **cited by archive and timestamp, because the bare filenames also name run 1's capture (F185)**. The ceiling set is computed over the load rows only, so F178's mislabelled trailing window does not reach this row |
+| **2 · GPU performance-counter permission, RESTRICTED** | **step 2** (setting, 2026-11-30) | **PASS** | The NVIDIA Control Panel shows *Restrict access … to admin users only* — the documented default, which the builder ruled stays (D-32). Screenshot-evidenced, because the value exists only on a screen; that is where Rule 4 applies, and not to row 1's power plan. Host-side |
+| **2 · its effect** | **step 11** (2026-12-01 23:59 IST) | **PASS by refusal** | `ncu` against a CUDA workload returned `ERR_NVGPUCTRPERM` — the user does not have permission to access NVIDIA GPU performance counters on target device 0. **The refusal is the pass** (D-32); a successful counter capture would be the mismatch. Authoritative evidence `results/env/step11_ncu_permission.txt`. `results/env/step11_ncu_counter_permission.txt` (2026-12-02 00:29 IST) is a **repeat taken after step 12 during re-verification**, substantively identical and differing only by target PID — **no semantic distinction is claimed and none should be inferred** |
+| **3 · five Nsight packages at exact pinned versions** | **step 4** | **PASS** | `cuda-nsight-13-2` **13.2.86-1** · `cuda-nsight-compute-13-2` **13.2.2-1** · `cuda-nsight-systems-13-2` **13.2.2-1** · `nsight-compute-2026.1.1` **2026.1.1.2-1** · `nsight-systems-2025.6.3` **2025.6.3.541-256337736014v0**. All five match row 3's pins, and all five arrive as dependencies of `cuda-toolkit-13-2`, which is why step 4 is the read point rather than a later one (F117). The original reading is not timestamped; it is bounded by step 1 at about 2026-11-30 23:10 IST and step 5's clone at 2026-12-01 01:46 IST, so **step 4 straddles midnight**. Re-captured from the packaging database on 2026-12-02 into `C:\Users\Public\fusiongap-gate05-run2-addendum\step4_nsight_packages.txt`, sha256 `e79d8b50911fcee79b532ebd8d41bce3bb81a1152c1b652cd208d6a66df7d764`. The query prints known-but-not-installed names with an empty version, so its lines are **read rather than counted** (V36). **Binary versions, read at step 10** and captured in `step10_nsight_binary_versions.txt`, sha256 `062963c51ef0c48a498fe7be138552396ee92865607819f9ee61221795d2c2be`: `nsys` **2025.6.3.541-256337736014v0**, `ncu` **2026.1.1.0 (build 37634170)**. **That is not a pin violation** — row 3 pins the *package* and prescribes the packaging database as the read method — but binary and package disagree, which is F19's trap in a second place (F175) |
+| **4 · WSL memory and swap, `memory=5GB` / `swap=8GB`** | **step 2** (2026-11-30) | **PASS** | Setting read from `.wslconfig`: `memory=5GB`, `swap=8GB`. **Effect** read from `free -h`: `Mem: 4.8Gi`, `Swap: 8.0Gi` — the exact values, and **not** WSL's 3.5Gi default, which is the configuration under which an `nvcc` was OOM-killed and the CUDA arm was unbuildable (D-34, RV-34). Verify the effect, never the file. The roughly 205 MiB gap below nominal reproduces for the **fourth** time. Re-captured 2026-12-02 into `step2_memory_swap.txt`, sha256 `2c87a03fd58e718ae8a5794d807b14584dd2d563f2a89e111a81d199883c11ce`. **Watch item:** `free -h` reported 2.9 GiB available against a build that has peaked at 2.79 GiB — about 110 MiB of headroom, with 8 GiB of unused swap behind it |
 
-**All four host-state rows PASS. No host-state mismatch was found.**
+**All four host-state rows PASS across six read points. No mismatch was found, so none needed ruling.**
 
-### Run 2 evidence preservation
+### Gate 05's criterion, as run 2 leaves it
 
-The authoritative external evidence archive is:
+| # | Requirement | Result | Evidence |
+|---|---|---|---|
+| 1 | **Recreate the stack from this file alone** | see the qualification below | — |
+| 2 | **Pass the 4B smoke** — step 11, first in the order | **PASS**, both halves | `results/env/step11_4B1_triton.txt` (2026-12-01 23:45 IST) — the Triton add kernel; `step11_4B2_compile.txt` (23:46) — `torch.compile` matching eager |
+| 3 | **Pass the 4E smoke** — step 11, last in the order | **PASS**, 9 of 9 | `results/env/step11_4E_cuda_extension.txt` (23:56), fresh build **157.2 s across two ninja steps** |
+| 4 | **Compare every host-state row of section 1** (AM-08) | **PASS** | the table above |
 
-`C:\Users\Public\fusiongap-gate05-run2-evidence-v2.tar.gz`
+Step 11's prescribed order was followed and the file timestamps alone establish it: 4B first at 23:45
+and 23:46, then 4I at 23:50 — 6 of 6, including the planted-wrong backward correctly **rejected**,
+which is the negative control that makes the other five mean anything — then 4J at 23:52, both
+tolerance bars, then 4E last at 23:56.
 
-It contains the Run 2 `results/` directory plus `installed.txt` and `locked.txt`. The archive was
-verified both inside `Ubuntu-26.04` and from outside the distribution. The earlier archive
-`fusiongap-gate05-run2-evidence-SUPERSEDED.tar.gz` is retained only as a superseded artifact and
-must not be cited.
+`[VERIFY: whether the 193 s and roughly 102 s build figures were measured over the whole build or one
+translation unit.]` The 157.2 s above covers **two** ninja steps, an `nvcc` compile and a `g++-15`
+step. Until the basis is settled it is a third number, not a third point in the same series (Rule 6).
 
-For 4E, `results/env/step11_4E_cuda_extension.txt` is authoritative for the fresh-build result:
-9/9 checks passed and the complete fresh build took 157.2 s wall time across two build steps.
-`results/env/step11_4E_copy.txt` is a later repeat with `ninja: no work to do` and a 2.0 s reported
-build time; it is not a fresh compile-time measurement.
+### Evidence preservation
 
-The authoritative Nsight Compute permission evidence is `results/env/step11_ncu_permission.txt`.
-`results/env/step11_ncu_counter_permission.txt` is a substantive repeat differing only in target PID.
+The authoritative archive is `C:\Users\Public\fusiongap-gate05-run2-evidence-v2.tar.gz`, 36,234 bytes,
+**read successfully from Windows CMD with exit 0** — the check that proves the evidence survives step
+14, and D-56's second condition. It holds **42 files**: 10 artefacts of this run, the 30 files that
+arrived with the clone, and `installed.txt` with `locked.txt`. The separation is mechanical rather
+than asserted: the 30 clone files all share one modification time, 2026-11-30 20:16 UTC
+(2026-12-01 01:46 IST), because `git checkout` writes its own times — which is also what dates step 5.
+That distinction matters, because a pattern match for run-2 evidence once returned the committed
+stage-04 telemetry files `results/env/run2_4C_*` and classified four of them as outputs of this run
+(F177).
 
-### Important qualification
+`fusiongap-gate05-run2-evidence-SUPERSEDED.tar.gz` is retained as a superseded artefact and **must not
+be cited**; it lacks the two diff lists. Three readings re-captured on 2026-12-02 live beside it in
+`C:\Users\Public\fusiongap-gate05-run2-addendum\`, each checksummed above.
 
-This Run 2 result establishes that the rebuilt environment reproduces the required
-stack and passes the Gate 05 smoke and host-state checks. It does **not** establish that the rebuild
-procedure can be executed from `ENVIRONMENT.md` alone. The procedural defects found while following
-`ENVIRONMENT.md` as a from-the-file test, and the CR-17 decision, remain part of the Gate 05 criterion
-and must be ruled separately.
+**Steps 9 and 10 were prescribed no retained output.** Step 11 says *keep every output* and step 13
+says the outputs are the only copy; steps 9 and 10 say neither, so the two hook refusals and the two
+Nsight binary versions had no home. Step 9's loss is cushioned — V41 already carries the refusals from
+run 1 with their exact message, and run 2 reproduced both on a second rebuilt environment. Step 10's
+was not, which is why F175's reading was re-captured before step 14 (F184).
 
-F138 also remains open: the authoritative 4E `nvcc` invocation contains **no `-ccbin` option**.
-Although the separate link command explicitly invokes `g++-15`, the evidence therefore does not prove
-that `nvcc` was explicitly pinned to `g++-15`; it establishes only that the build succeeded with the
-compiler selected by `nvcc` on this distribution.
+### The installed-set comparison, and the check that could not pass
+
+**82 locked, 82 installed, both lists empty**, using `pip freeze --all`. Evidence `installed.txt` and
+`locked.txt` in the archive, 2026-12-01 17:26 IST.
+
+**The prescribed check cannot pass.** Step 8 pipes bare `.venv/bin/pip freeze`, which omits `pip` by
+default, while `pip==26.3`, `setuptools==84.2.1` and `wheel==0.48.0` are all three **pinned lock
+entries** — lines 1484, 1490 and 1475 of `env/requirements.lock`. On a flawless 82-of-82 install the
+first list therefore contains `pip`, and the step states in bold that a non-empty first list is a
+failed install whatever the exit code said. Its second comment, *expect only pip, setuptools, wheel*,
+assumes all three are outside the lock and is wrong on all three. This was committed on 2026-11-29 as
+the remedy for F152 — the night before the run it was written for — and never exercised (F171). The
+gate's NO-GO table had no row for a defective check until CR-18 was adopted on 2026-12-02 as D-58,
+which adds one and requires that a check be shown to fail on a defect it is meant to catch and to pass
+on correct state before it is committed.
+
+**Two properties, two checks, neither sufficient alone.** `--require-hashes` is all-or-nothing across
+every requirement and transitive dependency, so every artefact that was installed is byte-identical to
+the lock entry naming it (V38; F52 settled affirmatively). The name diff gives **completeness of the
+set**, which hashes cannot. The two lists carry names and not versions, so the hash property is the
+version half of the argument and must be cited beside them rather than in place of them.
+
+### Two readings that were not taken, recorded as reconstructions
+
+**The cache precondition (F173).** Step 8's `test ! -d ~/.cache/pip && echo "PRECONDITION OK"` was not
+run before the install, and it is **silent on failure**, so an operator who ran it and saw nothing
+would have learned nothing either way. Direct proof is gone and cannot be recovered. Reconstruction:
+the oldest retained cache file is 2026-12-01 13:58 IST and the newest 18:00 IST, across 336 entries;
+13:58 is roughly fifteen hours after the distribution was created and about three minutes after step 6
+closed; nothing before step 8 invokes pip, and `python3 -m venv` bootstraps from a bundled wheel and
+never touches the cache. **Consistent with the precondition having held. Not proof.** D-49's
+structural argument — that a fresh distribution's cache is its own and the boundary provides the
+isolation `--no-cache-dir` was protecting — is unaffected either way.
+
+**Step 8's duration (F174).** The step tells the operator what not to infer from the duration and
+never tells them to record it, in a procedure this project budgets to the minute from exactly that
+measurement. Reconstruction from two independent artefacts: pip's first cache write at 13:58 IST and
+the diff lists at 17:26 IST bound the install at **no more than 3 h 28 m**, which across
+3,063,595,812 bytes is an average of **at least 245 kB/s**. Two assumptions: that pip's first cache
+write follows its first downloaded byte closely, and that the diff immediately followed the install.
+**A reconstruction, not a measurement.** For comparison, 2026-11-29 measured PyPI at 171 kB/s on a
+sixty-second probe and about 398 kB/s sustained across the whole transfer (V40).
+
+### Important qualification — what run 2 does and does not establish
+
+**It establishes** that the pins reproduce on a second independently built distribution; that the
+environment builds; that both gate smokes pass, in the order the document prescribes; and that all six
+host-state read points match their pinned values.
+
+**It does not establish** that the rebuild can be executed from `ENVIRONMENT.md` alone by someone who
+has not written it. This run was file-plus-repository-plus-mentor.
+
+CR-17 was raised and **ruled on 2026-12-02: ADOPTED as D-57.** The undocumented-manual-step row now
+fires when a gap can be closed **only** from outside this file and outside what the procedure has
+itself already placed on the machine — the working machine, project history, or the mentor. Under that
+threshold run 2 has **no firing instance**: the two blocking gaps were closed from material the
+procedure had already put on the machine, the virtual-environment tool from ADR-0001 in the repository
+step 5 had just cloned, and the keyring transfer from generic tooling knowledge carrying no
+project-specific information. Run 1's five gaps — `python3-dev`, `gitleaks`, the vendor repository, the
+clone step, the toolkit-path check — fire it, because nothing the procedure placed on the machine named
+any of them.
+
+D-57 carries two bindings. The first is that this gate's PASS states the claim it actually proves —
+**recreatable by an operator who holds the repository and knows the named tools** — and leaves the
+from-the-file-alone claim with the external-validation rung where F114 placed it on 2026-11-29 (D-11).
+The second is that `ENVIRONMENT.md`'s correction pass becomes a hard condition on **opening stage 15**.
+Nineteen findings stand against the file from this run, seven of them one class: the file names what
+must be done and not how.
+
+### F138 on independent state
+
+The authoritative 4E build log shows `[1/2] /usr/local/cuda-13.2/bin/nvcc … -gencode=arch=compute_75,code=sm_75`
+with **no `-ccbin`**, and `[2/2] g++-15` on the C++ step. So `nvcc` took its default host compiler, and
+the build succeeded with the compiler this distribution selects — which happens to be GCC 15.2.0,
+exactly at `nvcc`'s hard ceiling with zero headroom (RV-28). The evidence does not prove that `nvcc`
+was pinned to `g++-15`; it proves only that the build passed.
+
+The C++ half **is** selected, deliberately: `spikes/4E/test_copy.py` line 33 and
+`spikes/4E/check_i2.py` line 16 both call `os.environ.setdefault("CXX", "g++-15")`, while
+`scripts/env/setup.sh` line 39 unsets `CC` and `CXX` on purpose so that the build code names the host
+compiler. The pattern is applied to `CXX` and not to `CC`, which is the variable torch's `nvcc` path
+reads to produce `-ccbin` — the two halves are one line apart in the same file. `setdefault` also does
+not override, so an operator who already has `CXX` set gets their own compiler and a green build.
+**F138 is answered and remains open:** the question is settled, the defect is not fixed, and the owner
+is the stage-15 build channel (F181).
