@@ -1037,6 +1037,23 @@ section 12.4 is correct.
 4. The harness guard 16E, at 0.50 h, blocks every timing run in the project.
 5. **F318 RULED 2026-12-08 on AM-02's evidence: Phase IX follows v1.0.0, so its 48 h is
    intact for the criterion and remaining to v1.0.0 is 308 h.**
+### 14.8 - The gate-17 re-baseline obligation (AM-21 clause d, owed into this section)
+
+**AM-21 named this appended section as the home for an obligation and it was written without it
+(F332).** Recorded here now.
+
+**At gate 17, stage 17's measured effort RE-BASELINES the Triton work estimates, stage 21's 40 h
+included. This is a gate-17 OBLIGATION, not a recommendation**, and where measured effort exceeds
+the box **the difference is recorded as the re-baseline's result and is not squeezed back in**.
+
+**Stages 17 and 21 carry 78 h of the 306 h remaining to v1.0.0 — 25 % — on estimates explicitly
+recorded as UN-SCALED until stage 17 measures (F199, F200).** Gate 06 was told this at
+2026-12-08 under F333.
+
+**F249: the `Measured`-column recording discipline is a condition on OPENING stage 17** — effort
+recorded contemporaneously to 0.25 h in packages 17A-17G, never reconstructed, each figure also
+carried into that day's `STATUS-LOG.md` row, and where one session advances two packages inseparably
+the pool and its bound are recorded and no split is invented (D-62's rule at package scale).
 ## 15 - Item 6F: the 4E band applied
 
 Band **GREEN** — 4E closed green 2026-11-22 (`STATUS-LOG.md`). Item 6F's rule is
