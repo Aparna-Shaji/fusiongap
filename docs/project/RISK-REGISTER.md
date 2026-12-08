@@ -64,3 +64,101 @@ Seeded at stage 01 from the plan review (R1–R20), its conditions (RV-) and spi
 | RV-38 | MED | Gate 06's own GO criterion is written in the retired D1-D48 calendar that AM-05 replaced with the hours plan, so the criterion deciding whether Phase II closes cannot be evaluated in the units the project now uses | Gate 06 is reached and its GO criterion is read | gate 06 - 2026-11-28 review | A change request at the 2026-11-28 review restates the criterion in hours and worked days. Until then the plan-file corrections list held in project memory records it as the sixth place the upload contradicts an approved decision, and is read beside the upload. That file is held in the project's working memory and is not part of this repository; it is a secondary reference and a reader outside the project cannot follow it | OPEN: raised 2026-11-24, recorded in the corrections file the same day and in this register 2026-11-25. Change request owed at the 2026-11-28 review — **NOT taken there.** The 2026-11-28 review held Part 1 only, which under D-48 covers the explain-back and the light audit; this change request belongs to Part 2 and is still owed. 2026-11-29: finding F129 records that **this row, not D-48, is what forces Part 2 to precede stage 06.** D-48 binds Part 2 only to opening stage 07, so the ordering that keeps stage 06 out of an unevaluable gate criterion exists nowhere but here. **2026-12-03: RULED and CLOSED.** Taken at Part 2 of the weekly review and adopted as **D-61**, with **D-62** settling that the overrun clause reads **logged** hours; recorded as **AM-16**. The criterion now reads *does the critical path fit the hours available before the v1.0.0 target of Sat 2 Jan 2027, at the rate ruled at the weekly review, with every C3 item scheduled and Phase IX's 48 h intact?* NO-GO row 1 is ANSWERED (4E green, 2026-11-22) and "> 1 working day" reads as "> 8.5 h"; **row 2's remedy is REPLACED** - a Phase II overrun above 1.5x its 20.5 h box routes to the weekly review for a scope-or-date decision under RV-21; row 3 stands, naming no units. Stage 06 items 6C and 6E now produce hours, worked days and real calendar dates, keeping the M0-M15 identifiers. **Two corrections to this row.** F196: it described the defect as retired units, which is the smaller half - row 2's prescribed shifts of a day or less stood against an overrun of fifteen worked days, Phase II having opened WD6 19 November and logged **121.0 h against a 20.5 h box, 5.9x**, by the sum of the fourteen stated day totals WD6-WD19; and the dead units also sat inside stage 06's own items 6C and 6E, so without part 3 of D-61 they would have been written into two new tracked documents. F191: the mitigation cell of this row states that the plan-file corrections list records this as the sixth place the upload contradicts an approved decision and is read beside the upload - **it does not.** That file carries four corrections and names neither the fifth nor the sixth, so a reader following the mitigation finds nothing about gate 06 and this row was the defect's only record; adding corrections 5 and 6 to that list is owed. The plan-file upload itself still carries the retired wording and is never re-issued (RV-24), so AM-16 is where the live criterion lives and it outranks the upload's text. **Stage 06 is UNBLOCKED.** |
 | RV-39 | HIGH | Thermal ordering is a confound across the study's arms and logging temperature does not remove it. Both 4L arms show the SM clock still falling across thirds of a 120 s run, so 120 s does not reach steady state; arms run as consecutive blocks therefore start progressively hotter, clock lower, and the difference reads as a kernel result rather than a thermal one | Any comparison whose arms ran as consecutive blocks with no stated starting-temperature precondition, or any run whose clock median differs across thirds | 07 - 08 | Interleaved or randomised arm ordering designed into the harness rather than added afterwards, a stated starting-temperature precondition checked before each timed cell, and a cool-down between arms. `capture.sh` adopts `spikes/4L/sample_power.py` and adds both at 5C. Logging temperature is necessary and not sufficient: it records the confound without controlling it | OPEN: raised 2026-11-24 from the 4L A/B, whose two arms started at 36.3 C and 47.3 C with no cool-down (finding F34) - which is why 4L's ceiling comparison stands and its clock comparison does not. Related to RV-33 and F34 2026-11-28: **the 5C mitigation is DELIVERED.** `scripts/env/capture.sh` has a floor-relative two-dimensional precondition, a cool-down whose timeout is a failure rather than a silent continue, and an interleaved arm sequence generated in one place. Targets are floor-relative because an absolute 40 °C target is unsatisfiable on this machine: the idle floor measured 42.4 °C and moved to 45 °C within two hours of ordinary non-GPU work, which is larger than the whole 2.0 °C tolerance. |
 | RV-40 | MED | pip-tools calls private pip internals, so its version is coupled to pip's and the two can never be bumped independently. Three consecutive pip-tools releases exist for no reason other than tracking pip 26.0, 26.1 and 26.2, and 7.7.0 now hard-requires pip >= 26.2.2. At 5D a fresh distribution installs whatever pip its Python ships with, and if that pip is newer than the pinned pip-tools supports, 5D fails on the tool rather than on the lock | `pip-compile` raising a `TypeError` from inside `piptools/`, or a pip upgrade the pinned pip-tools does not declare support for | 5C record - 5D test - every pip bump | Both versions are pinned together in `env/requirements.lock` and in ADR-0001, and the pip-tools pin row carries a functional check rather than `--version`, which cannot detect an incompatibility. 5D installs the lock, which pins pip itself because the resolve used `--allow-unsafe`, so the rebuilt environment gets the pinned pair rather than the distribution's | OPEN: raised 2026-11-26 after pip-tools 7.5.3, pinned the previous day, crashed on this machine's pip 26.3 with `make_requirement_preparer() missing 1 required keyword-only argument: 'allow_editables'` before any network access (finding F57). 7.7.0 installed and verified by a functional resolve, not by `--version` 2026-11-29: 5D step 5 installs the lock, which pins pip itself at 26.3 alongside pip-tools 7.7.0, so the coupling this row is about is exercised on independent state for the first time. |
+## Residual risk — definition, scale and scope (item 6D, 2026-12-08)
+
+**A residual is what remains exposed ASSUMING THE MITIGATION WORKS EXACTLY AS WRITTEN.**
+It is not a restatement of the risk and it is not a confidence score.
+
+**The discriminating question, asked of every assessed row:** *if the mitigation works
+exactly as written, what still goes wrong?* If the honest answer is "nothing", then either
+the risk is closed or its residual has not been examined. **"None" is a claim and carries
+its justification.**
+
+**Form.** `<CRIT | HIGH | MED | LOW | UNASSESSABLE> — <one clause naming what is still
+uncovered> — <the observation that would reveal it>`
+
+**The severity values are this register's own, read out of its scope note rather than
+assumed: CRIT, HIGH, MED, LOW.** `UNASSESSABLE` is added for this column alone (F323).
+
+**A residual with no observation that would reveal it is not a residual.** It is a feeling,
+and this register does not record feelings (C9).
+
+**Severity here means EXPECTED DAMAGE AFTER MITIGATION, which accounts for detection.** A
+failure that still occurs but now fails loudly and has a known fix is less severe than the
+same failure arriving as an opaque error. The scale is stated because an unstated scale is
+the F151 class — a definition that states only part of itself.
+
+**Two checkable properties.**
+1. **Residual severity can never exceed inherent severity.** A residual is measured after
+   the mitigation; a larger number means the risk is misstated, not that the mitigation
+   backfired.
+2. **Residual EQUAL to inherent means the mitigation does nothing**, and that is itself a
+   finding to raise, not a row to file. Two rows below carry it: R15 and RV-21.
+
+**A residual needs a mitigation to assess.** Where the mitigation cell reads
+`[UNKNOWN] — never written`, there is nothing to assume works, and the honest value is
+`UNASSESSABLE`. Seven rows are in that state and are recorded rather than left blank.
+
+**This register has NINE status forms, not two (F324):** OPEN · PARTIAL · DONE · CLOSED ·
+SUPERSEDED · RETIRED-reopens-on-trigger · MITIGATED · ANSWERED-and-NARROWED · `—`.
+**A RETIRED-reopens row receives a residual, because for such a row the residual IS the
+exposure when its trigger fires.** R1 is the instance. Only DONE, CLOSED, SUPERSEDED and
+MITIGATED rows receive no entry.
+
+**The selector is the TRIGGER, not the owner.** Owner stage names who repairs a risk; it
+does not say when the risk can bite. In this register every row's owner list already
+includes the earliest stage its trigger can fire, so the two selectors pick the same set —
+the trigger wording is kept because it is the correct test, not because it changed the set.
+
+**SCOPE OF PASS ONE, and why it is bounded here.** Applying the selector showed that
+**nearly every open row's trigger can fire before stage 17**, because stages 07-16 touch
+telemetry, ceilings, oracles, protocol, pre-registration, design, build and tests. Deferral
+is therefore not available for most of the register. Pass one covers **every CRIT and HIGH
+row, every row with an empty mitigation cell, and four MED rows drafted on 2026-12-07** —
+twenty-nine rows, severity-ordered, because a bound belongs where being wrong costs most.
+**MED and LOW rows are owed at the next weekly review and their absence here is scope, not
+omission.**
+
+**AUTHORSHIP, stated because it bears on the evidence.** These twenty-nine assessments were
+written by the mentor. Under the stage-02 process lesson the writer of a document is not
+the reader who finds its defects, so **none of these rows has yet been read by anyone who
+did not write it.** They are first-pass assessments awaiting the builder's challenge, and
+they are not evidence until challenged.
+
+**Five rows carry a trigger or status that an approved decision has retired** — RV-21,
+RV-22, RV-23, RV-30, RV-33 — and the register rewrite is owed at the registers pass. Where
+a residual below is assessed against replaced text, the entry says so.
+
+### Residual assessments — pass one, 2026-12-08
+
+| ID | Inherent | Residual | What remains uncovered | The observation that would reveal it |
+|---|---|---|---|---|
+| R1 | CRIT | **CRIT** | **Equals inherent, and that is the point.** The mitigation names what happens when it fires, it does not reduce the exposure. A Triton failure removes the `torch.compile` baseline, which is the comparator this study exists to measure against — so a pin change is a re-charter event, not maintenance | Any change to the `torch` or `triton` entry in `env/requirements.lock`. **Consequence: 4B is re-run as the FIRST action after any pin change** |
+| R2 | HIGH | **UNASSESSABLE** | Trigger is `—` and status is `—`, so the row has no condition and no state. Nothing to assess (F326). It covers the parallel track, which carries the C/C++ gap that 182 of the 230 remaining core hours depend on | CR-25's ruling, which would give this row both a trigger and a status |
+| R3 | HIGH | **MED** | Templating covers the CUDA arm via `AT_DISPATCH`; the Triton fp64 path still rests on 4I's fallback. **And 16C excludes UNVALIDATED shapes from the C3 gradcheck line's evidence (F312), so the gradcheck claim may only ever be evidenced at small shapes** | The count of VALIDATED against UNVALIDATED shapes in 16C's committed tolerance file, reported beside every correctness claim |
+| R4 | HIGH | **MED** | The boundary is fixed on paper at 12E, but `tl.dot` stays conditional on 4J and 20C's fallback chain has three branches, none exercised. **The week-eating risk is in which branch fires, not in the boundary's definition** | 22C's tiny-shape GEMM test against `torch.matmul` before integration, and which of 20C's three branches it took |
+| R5 | HIGH | **LOW** | The tag proves ordering by `merge-base` and 10C's formulas are operational. **The remaining degree of freedom is the CELL SET, not the formula** — "median over memory-bound cells", "more than half undefined" | 25B's hand-check of one cell per prediction against the script, plus the recorded count of undefined cells |
+| R6 | HIGH | **MED** | Modes, shapes and recompile logging are fixed. **V12 — what max-autotune actually tunes on CC 7.5 with no tensor cores — is unmeasured**, so "the better of default and max-autotune" could be decided on a mode that searched nothing | V12's recorded list of what max-autotune actually searched, beside each cell's winning mode |
+| R7 | HIGH | **MED** | **This row's status is stale: "load untested" predates 4C, 4K and 4L, which sampled 280+ times under sustained load.** Readability is established. What remains is ATTRIBUTION — RV-32 shows the two throttle flags never assert separately, so telemetry records that the clock was limited and cannot say why | `nvidia-smi -q -d PERFORMANCE` flag values beside every validity-band decision, and any report sentence attributing a clock drop to one cause |
+| R8 | HIGH | **MED** | The memory half is covered and verified by effect (RV-34). **The watchdog half is not: `T_TDR` is `[UNKNOWN]` until read, and §13.6 records that the only alternative route deliberately triggers a GPU reset.** A watchdog kill is a silent invalid row, not an error | The committed `reg query` output for `T_TDR`, and every timed kernel's duration against `T_TDR/10` |
+| R12 | HIGH | **MED** | Seams are identified at 11D, but 24B's FC configuration depends on 12A's `torch.library` path, untested until 24. **The attribution could end up comparing eager kernels against compiled stock with no compiled-plus-kernels arm at all** | 24B's recorded graph-break count, and whether an FC row exists in the results at all |
+| R13 | HIGH | **LOW** | Every boundary point run twice bounds reproducibility, not representativeness. **23C's headline is still one chosen (N, V) "with margin on both sides", and "margin" is not numerically defined anywhere in the plan** | 23C's margin stated as a number on both sides, and the full curve published beside the headline point |
+| R15 | HIGH | **HIGH** | **Equals inherent, and under property 2 that is a finding.** All three mitigations miss: 4E measured a copy-kernel BUILD, not a kernel implementation; the cut order C2 protects v1.1.0 and not v1.0.0 (section 14); and the hard checkpoints lost their NO-GO branches at AM-05. Measuring the wrong thing, aimed at the wrong release, disarmed | **SPIKE-02's measured hours to a green fp64 gradcheck, against a threshold set before it runs.** This row is the register's own independent argument for that spike |
+| R21 | HIGH | **LOW** | The pin is verified by effect across 280 samples and the invalidation rule is mechanical. **The mechanism that sets 30 W is `[UNKNOWN]`, so a Windows update can move it with no project action** | The distinct-value set of `enforced.power.limit` per run, which `grade_4c.py` already prints |
+| RV-02 | HIGH | **MED** | Naming the policy fixes the comparison. **But 10B must match the e2e model's loss code, and that model is not chosen until 11D — one stage later.** The register's own ordering has the dependency backwards | Whether 11D's chosen loss code matches the policy 10B froze, checked explicitly at 11D rather than assumed |
+| RV-03 | HIGH | **LOW** | The hook is proved to fail on a planted key and the full-history scan is current at 79 commits, exit 0. **Uncovered: `--no-verify`, the GitHub web editor, and the CI scan, which does not exist until 15C** | The scan's commit count equal to `git log --all`'s at every weekly review — the coverage proof, not the exit code |
+| RV-20 | HIGH | **MED** | **The row carries its own `[VERIFY both behaviours for torch 2.15 at 10B]`, unverified** — so the mitigation is designed against two behaviours nobody has observed on the pinned version. An assertion that "the compiled path ran" does not distinguish a static kernel from a dynamic one | `TORCH_LOGS=recompiles` committed per cell, and the recorded kernel count per compiled cell |
+| RV-21 | HIGH | **HIGH** | **Equals inherent (F320).** The tripwire tested the v1.0.0 forecast against 2027-02-28; that forecast passed it, the remedy was taken, and no replacement threshold exists. **The trigger text still names the 2027-01-02 target, which the 2026-12-07 re-charter unset** — rewrite owed | The first measured code-velocity multiple, against a threshold set **before** the measurement is taken |
+| RV-28 | **MED (register) / HIGH (ruled 2026-12-07, not yet propagated — F329)** | **MED** | The pin binds the dev box and the CI runner, **not the distribution**. An `apt full-upgrade` past nvcc's GCC-15 ceiling still breaks every CUDA build; occurrence is not prevented, only detection. `os.environ.setdefault` does not override a variable already set | `g++ --version` at every session start beside the disk reading, and CI's asserted host-compiler major version failing loudly instead of as an opaque CUDA error |
+| RV-33 | MED | **UNASSESSABLE** | The row's evidence is the 615 MHz figure, which F179 shows is the **combined** median of both idle windows. No residual can rest on a figure awaiting re-derivation | The re-derivation from `results/env/gate05-run2/4L_rebuild.csv`'s final ten samples, owned by stage 08 |
+| RV-34 | HIGH | **LOW** | The cap is verified by effect. **But `.wslconfig` is a Windows-side file outside this repository and outside WSL's view, and WSL reports no error for a malformed one** — the only detector is `free -h`. Headroom was ~110 MiB against the measured peak and shrinks as kernels gain templates | `free -h` beside the disk reading at session start, and every extension build's peak RSS against the 5 GB cap |
+| RV-39 | HIGH | **MED** | Interleaving removes the ordering bias **between arms**, so comparisons survive. It does not reach steady state — 120 s does not, three times — so every arm sits in a transient and **absolute** achieved-bandwidth percentages carry a drift the bands bound but do not remove | The within-sweep first-third against last-third SM-clock spread per sweep; any sweep exceeding the 7E band width is flagged |
+| RV-08 | MED | **LOW** | The mechanism is D-48 and it is NOT WAIVABLE. **The one-hour-per-phase cap may be too small for the phase VI and VII explain-backs — a CUDA block reduction and a chunk-loop memory rule — and F80's conflict with B9's staleness rule was owed to gate 05** | Whether any explain-back is passed inside the hour or extended, recorded either way |
+| RV-09 | MED | **LOW** | A1, A3 and A5 all PASS. **The audit's coverage has been extended reactively twice — A1's register arm was added only after A1 missed F43, then produced F105 on its first run — and nothing establishes what it still does not check** | Each new audit check's first run. Two have found something; a check that finds nothing on its first run is the one to distrust |
+| RV-01 | [UNKNOWN] | **UNASSESSABLE** | Mitigation cell reads `[UNKNOWN] — never written`. A residual cannot be computed from an absent mitigation | The row's completion at the next full register review |
+| RV-05 | MED | **UNASSESSABLE** | Mitigation cell empty; owner stage 08 | The row's completion at stage 08 |
+| RV-11 | LOW | **UNASSESSABLE** | Mitigation cell empty; owner 10A | The row's completion at 10A |
+| RV-13 | [UNKNOWN] | **UNASSESSABLE** | Existence-only restoration (F105); no statement, trigger or mitigation found | The next full register review |
+| RV-14 | [UNKNOWN] | **UNASSESSABLE** | Existence-only restoration (F105) | The next full register review |
+| RV-18 | LOW | **UNASSESSABLE** | Mitigation cell empty; owner is a section of the state file, not a repository artefact | The row's completion at the registers pass |
+| RV-19 | [UNKNOWN] | **UNASSESSABLE** | Existence-only restoration (F105) | The next full register review |

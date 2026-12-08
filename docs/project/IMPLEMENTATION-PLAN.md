@@ -695,8 +695,12 @@ second**. All six are divided. Every other sub-stage in the plan already complie
 > **TECHNICAL METHOD: NOT APPROVED AND NOT VERIFIED.** The placement ruling says only where
 > this material lives. It approves none of the method below, validates none of it, and
 > closes none of its findings. **Nothing in this appendix is a validated measurement
-> method.** It is the product of findings F219, F223, F224, F226, F230 and F231, **every one
-> of which remains OPEN**, and a remedy written here is a DOCUMENTED remedy, never a
+**Phase ordering follows AM-02** (2026-11-12, *core release before extensions*): stages
+27-31 run directly after gate 25 and give v1.0.0; stage 26 follows into v1.1.0. **The
+retired sentence that stood here described the plan file's own pre-AM-02 order, which is
+finding F318, RULED 2026-12-08 on AM-02's evidence.** The subtraction above is correct
+under AM-02 — it is the ordering claim that was wrong, not the arithmetic. Live order and
+the Gantt are in `TIMELINE.md` sections 2 and 3.
 > verified closure - closure requires execution at stage 08 and the evidence it produces.
 > It is subject to revision or rejection on its technical merits when stage 08 reaches it.
 
@@ -942,3 +946,177 @@ allocation is PROVISIONAL.** If the work cannot fit, **execution STOPS for an ex
 allocation or scope decision - there is no silent transfer of hours from 08A or 08B and no
 increase to the 382 h baseline.** The design became more rigorous and more expensive across
 nine review rounds and the box did not move; that is recorded, not absorbed.
+## 14 - Dependencies and critical path (item 6B)
+
+Produced by stage 06 item 6B, 2026-12-08. Governs ORDER only; it moves no hour figure.
+
+### 14.1 - The approved chain
+
+07 -> 08 -> 10 -> 15 -> 16 -> 17 -> 18 -> 19 -> 20 -> 21 -> 22 -> 23 -> 24 -> 25 ->
+27 -> 28 -> 29 -> 30 -> 31 -> 32, with **09 before 17** and **11-14 before 15**.
+Off-path: Kaggle unattended (4H, 26A) and the parallel tracks T1-T5, daily.
+
+Chain hours: 4+6+3+4+6+38+32+16+8+40+32+16+24+24+8+8+16+4+6+4 = **299 h**.
+Off-chain: 09 (3) + 11-14 (8) + 26 (48) = **59 h**. 299 + 59 = **358 h**, equal to
+section 12.3's live total for stages 07-32. The chain reconciles.
+
+### 14.2 - For ONE builder the critical path is NOT the schedule
+
+Nothing runs in parallel, so the schedule length is the full **358 h**, not the 299 h
+chain. **The 299 h figure has exactly one use: it identifies the 59 h that is not
+blocking, which is the only material 6C can cut from.** Treating the chain as a
+schedule would imply a compression that a single builder cannot realise.
+
+### 14.3 - What each off-chain stage blocks
+
+| Stage | Box | Blocks | Cuttable? |
+|---|---|---|---|
+| 09 Prior art | 3 | 17 - positioning pushed before any file exists under `src/fusiongap/` (09D) | **NO - C3 never-cut** |
+| 11 Architecture | 2.5 | 15A repository layout; 24A via ADR-0011 and the e2e model (11D) | NO - blocks two stages |
+| 12 Design | 2.5 | 16 test stubs; 17D and 18D via the 12C formulas; 17E via ADR-0007 (12B) | NO - blocks correctness |
+| 13 Data schema | 1 | 19 onward - every result row's schema | NO |
+| 14 Test strategy | 2 | 16C via `k` fixed at 14B; 16D via the 14C mutant list | NO |
+| 26 Extensions | 48 | **Nothing — it follows v1.0.0 under AM-02 and targets v1.1.0 (F318 RULED 2026-12-08)** | C2's entire list sits here |
+
+**Only stage 26 is cuttable. The other 11 h of off-chain work blocks correctness or a
+C3 item.** This is the input to 6C.
+
+### 14.4 - Precedences stated in the package text, not inferred
+
+Each is a cross-reference written in this document's own package descriptions.
+
+11B -> 15A · 10A -> 16A -> 17B · 12C -> 17D, 18D · 12B -> 17E · 14B -> 16C ·
+14C -> 16D · 07B -> 19C, 23E, 26B-3 · 07C -> 19C, 25C · 07D -> 19C ·
+07E -> 08B, 13.4 (cooldown) · 08A -> 19D · 10B -> 19A, 21G, 23A, 23B ·
+10C -> 25B -> 28A · 11D -> 24A · 12A -> 24B · 18A -> 22A · 21B -> 22D ·
+17E green -> 17F, and the same at 18, 21, 22 (control C11) · 23G -> 26 via ADR-0012.
+
+**16E gates everything.** The harness guard refuses to time any kernel without a green
+test log for the current clean SHA (C7). At **0.50 h** it is the smallest package in the
+plan and it blocks every timing run in it - 17G, 18G, 19A, 21G, 22G, 23A, 24D, 26.
+**It is the highest-leverage half hour in the project and it must not slip inside 16.**
+
+### 14.5 - Unattended compute is the only parallel resource
+
+Three places use it and no others: **07E's soak runs during 07A** (stated in 07E),
+**23B's OOM sweeps run unattended under C14**, and **26A's Kaggle scripts run
+unattended**. For a single builder this is the project's only genuine concurrency, and
+it is already allocated. No further compression exists in the ordering.
+
+### 14.6 - Checkpoints bound to cumulative boxed hours, not to dates (D-61 part 3)
+
+The plan file's day numbers (D5, D13, D20 ...) are retired units. Every checkpoint is
+rebound to cumulative boxed hours from the position of **2026-12-08: stage 06 open with
+2.0 h remaining**, derived from the stage boxes in section 12.2.
+
+**The bound figures live in `TIMELINE.md` section 2 and are not duplicated here (R-A, one
+fact one home).** That table carries all sixteen milestones M0-M15 in AM-02's live order,
+with ◆08 at 12.0 h, ◆17 at 74.0, ◆19 at 122.0, ◆23 at 218.0, ◆25 at 266.0 and **◆31,
+v1.0.0, at 308.0**. A second copy here would drift, which is precisely the defect F329
+records in STATE.md section 6.5.
+
+**F318 is RULED, 2026-12-08.** AM-02 (2026-11-12, *core release before extensions*)
+governs: stages 27-31 run directly after gate 25 and give v1.0.0; stage 26 follows into
+v1.1.0. ◆26 therefore sits at **356.0 h**, after v1.0.0, and the 48 h subtraction in
+section 12.4 is correct.
+
+**Finding F317:** STATE.md's "264 h to MVP" excludes stage 06's open 2.0 h while its
+"308 h to v1.0.0" includes it. **Recomputed from section 12.2's boxes, MVP is 266.0 h.**
+
+### 14.7 - What 6B establishes for the gate
+
+1. The chain reconciles against section 12.3 (299 + 59 = 358).
+2. Of the 59 h off the chain, **only stage 26's 48 h is cuttable**; the other 11 h
+   blocks correctness or a C3 item.
+3. Every checkpoint through ◆25 has a live unit.
+4. The harness guard 16E, at 0.50 h, blocks every timing run in the project.
+5. **F318 RULED 2026-12-08 on AM-02's evidence: Phase IX follows v1.0.0, so its 48 h is
+   intact for the criterion and remaining to v1.0.0 is 308 h.**
+## 15 - Item 6F: the 4E band applied
+
+Band **GREEN** — 4E closed green 2026-11-22 (`STATUS-LOG.md`). Item 6F's rule is
+*Green -> as planned*.
+
+**Consequence:** stages 18 and 22 stand at **32 h each, unchanged**. The four contingent
+amber packages are written in section 4 and are **NOT scheduled**. Finding F201 CLOSED.
+
+**If the band is ever re-read as amber** the uplift is +4.0 h on stage 18 and +3.0 h on
+stage 22, **7.0 h drawn from Phase IX**, and Phase IX is then no longer intact for gate
+06's criterion. The live route to that re-read is F181, the half-applied compiler pin at
+nvcc's zero-headroom ceiling (RV-28, raised to HIGH 2026-12-07).
+
+**6F is complete. Its output is sections 1.1 and 4, written at the first pass.**
+## 16 - The cut plan (item 6C)
+
+Produced by stage 06 item 6C, 2026-12-08. Binds control C2's cut order to the checkpoints
+of section 14.6, in cumulative boxed hours rather than the retired D1-D56 calendar
+(D-61 part 3). It moves no hour figure and cuts nothing.
+
+### 16.1 - The live cut order, with hours read from this document
+
+| C2 | Item | Package(s) | Hours | Phase |
+|---|---|---|---|---|
+| 1 | Quantization arm | 26D-1 … 26D-4 | **16.00** | IX |
+| 2 | Nsight Compute deep-dive | 26C | **4.00** | IX |
+| 3 | K2 CUDA arm | 26B-2 | **6.50** | IX |
+| 4 | K2 Triton arm | 26B-1 (+ 26B-3's 3.00 falls with both arms) | **6.50** | IX |
+| 5 | K3 strategy (b) measured alongside (a) | 26E | **6.00** | IX |
+| 6 | B5 Liger reference | inside 10A and 23A | **not separably costed** | III · VII |
+| 7 | **Kaggle P100 run** | 26A, P100 half | **ALREADY SPENT — CUT by AM-10 / CR-04, 2026-11-23** | IX |
+| 8 | Kaggle T4 run | 26A, T4 half | **≈ 2.00** | IX |
+| 9 | Talk and blog polish beyond outline | inside 29E | **not separably costed** | X |
+
+**Eight items remain, not nine.** #7 keeps its number and is marked spent rather than
+renumbered. **Separably costed total: 44.00 h, and every hour of it is inside stage 26.**
+
+### 16.2 - Bound to checkpoints in live units
+
+Cut branches are taken from the plan file's hard-checkpoint table and rebound to section
+14.6's cumulative boxed-hour positions.
+
+| Checkpoint | Position | Branch | Cuts |
+|---|---|---|---|
+| ◆17 | **74.0 h** | K1-Triton red | C2 #1 — 16.00 h |
+| ◆19 | **122.0 h** | K1-CUDA red | C2 #1-3 — 26.50 h |
+| ◆21 | **170.0 h** | K3-Triton red | C2 #1-4 — 36.00 h, 26B-3 falls with both arms |
+| ◆23 | **218.0 h** | K3 red | all C2 cuts; Phase IX becomes K3 completion |
+| ◆25 | **266.0 h** | a core section 20 result missing | Phase IX becomes completion only |
+| ◆26 | **356.0 h** — after v1.0.0, under AM-02 | a half-done extension | removed from the release, moved to `ext/<name>` |
+### 16.3 - C3 never appears in this list, verified item by item
+
+C3 holds: positioning from five or more sources before the first kernel · `prereg-v1`
+before any comparative row · measured ceilings with method · the harness oracles · **K1 and
+K3 in Triton AND CUDA, forward and backward** · the full section 8 suite.
+
+**No C2 item is on it.** The nearest case is C2 #5: it touches K3, but it is a second
+measurement of an ALTERNATIVE backward strategy, and 26E's own acceptance line requires
+that *"the primary strategy is UNCHANGED by this measurement"*. Additive, not core.
+
+### 16.4 - What binding the cut order reveals
+
+**Every C2 cut lands in stage 26 or stage 29. Under AM-02, stage 26 follows v1.0.0 and
+targets v1.1.0. Therefore the cut order saves ZERO hours on the path to v1.0.0** and up to
+**46 h** on the path to v1.1.0.
+
+The consequence is structural, not a defect to repair: **a K1-Triton red at ◆17 fires a cut
+that changes nothing about when v1.0.0 ships.** The cut order as written cannot respond to
+a schedule problem on the v1.0.0 path.
+
+**And it cannot be given one.** The 308 h to v1.0.0 is C3-protected or blocks a C3 item -
+section 14.3 showed that of the 59 h off the critical path, only stage 26 is cuttable, and
+the other 11 h blocks correctness or a never-cut line. **A v1.0.0-path cut list could only
+be built by cutting C3, which control C3 forbids.**
+
+**So the only lever on the v1.0.0 path is DURATION**, which is exactly what the re-charter
+of 2026-12-07 took: scope untouched, date unset, re-baselined on the first measured
+code-velocity figure. **6C does not propose a change; it records that the conclusion the
+re-charter reached independently is forced by the cut order's own structure.**
+
+### 16.5 - What 6C establishes for the gate
+
+1. Eight live C2 items, 44.00 h separably costed, all in stage 26.
+2. Every branch bound to a cumulative boxed-hour position (16.2).
+3. No C3 item appears in the cut order, checked item by item (16.3).
+4. **The cut order protects v1.1.0 and cannot protect v1.0.0, by construction** (16.4).
+5. Three items are not separably costed - #6 and #9 are fractions of 10A, 23A and 29E -
+   and that is recorded rather than estimated.
