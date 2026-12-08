@@ -1,6 +1,11 @@
 # FusionGap · Implementation plan
 
-Produced by stage 06 item 6A. **Revision 2 · 2026-12-04 · SECOND PASS — PROPOSAL COMPLETE.**
+Produced by stage 06 item 6A, **revision 2 · 2026-12-04 · second pass — proposal complete**, and
+extended since: **section 13 appended 2026-12-05** (builder's ruling, placement only — its technical
+method is explicitly not approved), **sections 14, 15 and 16 appended 2026-12-08** by items 6B, 6F
+and 6C, and **section 12.4's phase ordering corrected 2026-12-08** (F318 → D-72).
+**"Revision 2" names 6A's own content; every section after 12 is a later item carrying its own date
+(F315).**
 **Proposal complete** means the work breakdown is written for every stage. It does NOT
 mean any estimate is validated, any assumption tested, or any gate passed. Every hour in
 this file is a plan box, a judgement or a derived residual; the `Measured` column is empty on all

@@ -1,3 +1,24 @@
+# ============================================================================
+# RETIRED 2026-12-08 — DO NOT USE AS AN INSTRUMENT.
+#
+# Retired by D-52 in favour of scripts/env/capture.sh and capture.py.
+# The file is kept because results/env/gate05-run2/4L_rebuild.csv was produced
+# by it and that evidence is cited elsewhere. The SCRIPT is not an instrument.
+#
+# FOUR KNOWN DEFECTS — and it prints "ALL CHECKS OK" regardless of every one:
+#   F81  — see docs/project/RISK-REGISTER.md and the findings register
+#   F82  — see docs/project/RISK-REGISTER.md and the findings register
+#   F178 — the trailing window labelled "idle" can be at 100 % GPU utilisation
+#   F179 — the reported idle median is the COMBINED median of BOTH idle windows
+#          rather than the trailing one, so RV-33's 615 MHz figure is not the
+#          quantity it is cited as
+#
+# RV-33's figure MUST be re-derived from 4L_rebuild.csv's final ten samples
+# before it is cited again. Owner: stage 08.
+#
+# An execution guard is recommended and NOT YET RULED — F178/F179's fix is
+# still open, so this notice is the ruled part and the guard is not.
+# ============================================================================
 #!/usr/bin/env python3
 """spikes/4L/sample_power.py - sample the GPU power ceiling under sustained load.
 
