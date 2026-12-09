@@ -1,5 +1,13 @@
 """SPIKE-02 probe. Can this stack do float64 inside a Triton kernel?
 Not spike time. Writes nothing, imports nothing from src/."""
+import os
+# R22 and setup.sh lines 30-39: setup.sh pins this UNSET on purpose and every
+# spike sets it per run, so a run's arithmetic never depends on whose shell
+# launched it. spikes/4J line 42 is the precedent. F338: this file shipped
+# without it at 3a2b486 and ran under Triton 3.9's backward-compatibility
+# default. F339: that default becomes DISABLED in Triton 3.10, silently.
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
+
 import torch, triton
 import triton.language as tl
 
@@ -22,6 +30,8 @@ for name in ("rsqrt", "sqrt", "sum"):
     print(f"tl.{name:9s} present:", hasattr(tl, name))
 print("tl.math.rsqrt present:",
       hasattr(getattr(tl, "math", None), "rsqrt") if hasattr(tl, "math") else False)
+
+torch.manual_seed(0)   # F343: unseeded runs are not comparable to each other
 
 h = torch.randn(N, dtype=torch.float64, device="cuda")
 out = torch.empty_like(h)

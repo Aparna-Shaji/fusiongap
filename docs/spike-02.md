@@ -28,4 +28,27 @@ review of this document.
 
 ## Result
 
-`[PENDING]`
+## Environment, measured 2026-12-09 (WD26) - before the clock started
+
+`env/requirements.lock` holds **82** hash-pinned names. This working
+distribution has **71** installed by name, with **14** locked names absent,
+of which `pip` is a false positive of the comparison itself (F171: `pip
+freeze` omits `pip` by default). **At most 13 genuinely absent, and this is a
+bound rather than a point** - the exact figure needs the lock's own
+instrument, whose prescribed form cannot pass (F171).
+
+Absent: `pytest` `iniconfig` `pluggy` (test runner) · `mypy`
+`mypy-extensions` `pathspec` (type checking) · `ruff` (linting) · `numpy`
+(RV-36, off-GPU kernel testing) · `jaraco-classes` `jaraco-context`
+`jaraco-functools` (transitive) · `ast-serialize` `librt` (`[UNKNOWN]`).
+
+**F342.** Gate 05 proved the stack can be rebuilt from `ENVIRONMENT.md` on a
+fresh distribution, and its 82-of-82 byte-identical lock evidence came from
+that distribution, which step 14 destroyed. It never claimed the WORKING
+distribution matches its lock, and nothing since has checked.
+
+**D-82.** This spike's tests run as a plain `python3` script, not pytest.
+Installing thirteen packages now would change the environment inside a
+measurement window and put an environment repair inside the spike's hour
+count. The gap is repaired at `ENVIRONMENT.md`'s correction pass, already a
+hard condition on opening stage 15 (D-57).
