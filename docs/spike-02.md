@@ -21,12 +21,14 @@ composition. The kernel is thrown away; stage 17 rewrites it against
 
 | Date | Hours this sitting | Cumulative | What was done |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | 0.0 | 0.0 | step 2 scaffolding supplied by the mentor — not spike time (D-83 b) |
 
 **Not spike time:** reading the derivation, the fp64 capability probe, and any
 review of this document.
 
 ## Result
+
+[PENDING]
 
 ## Environment, measured 2026-12-09 (WD26) - before the clock started
 
