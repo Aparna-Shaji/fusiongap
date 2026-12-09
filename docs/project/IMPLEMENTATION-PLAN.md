@@ -278,7 +278,7 @@ the package boundaries. No sub-stage is invented, merged or dropped.
 
 | Pkg | Work | Basis | Planned | Measured |
 |---|---|---|---|---|
-| 07A | Device facts and F2. CC, SM count, L2 size, shared memory per block and per SM, registers per SM, memory clock, bus width - from deviceQuery as reported, never looked up. Includes the 30-minute memory-hierarchy learning block. **F218: the die is established from device evidence BEFORE any published spec is attributed** - nvidia-smi name and PCI device id, deviceQuery SM count and bus width, memory type where reported. If the three do not agree on one die, F2 stays [UNKNOWN] and no tensor-core statement appears anywhere (C9). Deliverable: HARDWARE-CHARACTERIZATION device section with the identification evidence | judgement | 0.75 | - |
+| 07A | Device facts and F2. CC, SM count, L2 size, shared memory per block and per SM, registers per SM, memory clock, bus width - from deviceQuery as reported, never looked up. Includes the 30-minute memory-hierarchy learning block. **F218: the die is established from device evidence BEFORE any published spec is attributed** - nvidia-smi name and PCI device id, deviceQuery SM count and bus width, memory type where reported. If the three do not agree on one die, F2 stays [UNKNOWN] and no tensor-core statement appears anywhere (C9). **D-73, 2026-12-08: RV-26's Nsight branch is ruled in this package.** One `ncu` run on the existing 4E copy kernel establishes whether the profiler can attach, which is F6 - `ncu` reporting version 2026.1.1.0 proves the package is installed, not that it can attach to and profile a kernel (Rule 1). Read against the 2026-11-21 record, where `ncu` was refused hardware counters with `ERR_NVGPUCTRPERM`, the builder ruled the counters stay restricted and F6 = no: if that ruling stands this check confirms rather than establishes the branch. About 15 minutes inside this box. Deliverable: HARDWARE-CHARACTERIZATION device section with the identification evidence | judgement | 0.75 | - |
 | 07B | Bandwidth ceiling (F3, R16). Minimal CUDA-event loop, synchronize before and after; D2D copy via `tensor.copy_` and the 4E kernel; sizes from below L2 to well above it; stability bound written before running. Bytes = read + write; 5 repeats or more; median and IQR per size. Ceiling = highest median at sizes well above L2. Accept: the spec figure appears only as a labelled comparison | judgement | 1.00 | - |
 | 07C | Compute ceilings (F4, R16). `torch.matmul` fp32 and fp16, square sizes to the largest that fits; FLOPs = 2*M*N*K; labelled achievable cuBLAS ceiling, never hardware peak; fp16 reduced-precision-reduction flag recorded; fp16/fp32 ratio logged as F2 evidence with no conclusion beyond the data | judgement | 0.75 | - |
 | 07D | Ridge points. ridge(dtype) = compute ceiling(dtype) / BW ceiling, in FLOP/byte, one per dtype. Accept: the denominator is named in every use | judgement | 0.25 | - |
@@ -670,8 +670,13 @@ Phase XI    stage  32      4                              =   4
 **Remaining to v1.0.0:** 382 - 22 closed - 48 (stage 26, which targets v1.1.0) - 4 (stage
 32, after v1.1.0) = **308.00**, matching section 5.
 
-**Phase map and stage sequence are UNCHANGED.** Phase IX precedes Phase X in the plan file,
-D43-D48 before D50-D55, and revision 2 preserves that order.
+**Phase ordering follows AM-02** (2026-11-12, *core release before extensions*), as
+ruled 2026-12-08 on AM-02's evidence (F318, D-72): stages 27-31 run directly after gate
+25 and give v1.0.0; stage 26 follows into v1.1.0. The retired sentence that stood here
+asserted the plan file's own pre-AM-02 order and cited the D1-D56 calendar that AM-05
+retired. **The subtraction immediately above is correct under AM-02 - it was the
+ordering claim that was wrong, not the arithmetic.** Live order and the Gantt are in
+`TIMELINE.md` sections 2 and 3.
 
 ### 12.5 - The one-day rule across all 158 packages
 
@@ -700,12 +705,8 @@ second**. All six are divided. Every other sub-stage in the plan already complie
 > **TECHNICAL METHOD: NOT APPROVED AND NOT VERIFIED.** The placement ruling says only where
 > this material lives. It approves none of the method below, validates none of it, and
 > closes none of its findings. **Nothing in this appendix is a validated measurement
-**Phase ordering follows AM-02** (2026-11-12, *core release before extensions*): stages
-27-31 run directly after gate 25 and give v1.0.0; stage 26 follows into v1.1.0. **The
-retired sentence that stood here described the plan file's own pre-AM-02 order, which is
-finding F318, RULED 2026-12-08 on AM-02's evidence.** The subtraction above is correct
-under AM-02 — it is the ordering claim that was wrong, not the arithmetic. Live order and
-the Gantt are in `TIMELINE.md` sections 2 and 3.
+> method.** It is the product of findings F219, F223, F224, F226, F230 and F231, **every one
+> of which remains OPEN**, and a remedy written here is a DOCUMENTED remedy, never a
 > verified closure - closure requires execution at stage 08 and the evidence it produces.
 > It is subject to revision or rejection on its technical merits when stage 08 reaches it.
 
